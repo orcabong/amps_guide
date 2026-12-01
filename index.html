@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AMPS 녹음 가이드</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a studio manual students follow with a phone in hand
+   IDEA a console channel strip: the signal path is the spine of every view
+   PICTURE the signal chain drawn as rack units, each stage tappable to show what to check
+   COLOUR Neve steel-blue band, white ground, Neve knob red accent, VU amber for warnings
+   TYPE IBM Plex Sans KR throughout, heavy for titles
+   LAYOUT steel band with title + chain on top; tabs; one column of steps on phone, steps + side notes on laptop */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161d);--ink:light-dark(#121a22,#e9eef3);--mute:light-dark(#5a6774,#9aa8b5);--line:light-dark(#dfe5ea,#26313c);--panel:light-dark(#f3f6f8,#18212a);--steel:light-dark(#3b5166,#22313f);--steel2:light-dark(#4d6680,#2e4152);--red:light-dark(#c8362a,#ff6b5c);--amber:light-dark(#9a6200,#f0b44c);--amberbg:light-dark(#fff4dc,#2b2414);--ok:light-dark(#1f7a4a,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;margin:0;overflow-x:clip;word-break:keep-all}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+header{background:var(--steel);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,4vw,44px))}
+header h1{font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px;font-weight:700}
+header p{margin:0;color:#d5e0ea;max-width:62ch}
+.chain{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:24px}
+.unit{background:var(--steel2);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:10px 10px 12px;color:#fff;text-align:left;font:inherit;cursor:pointer;position:relative;min-height:92px}
+.unit:hover,.unit:focus-visible{border-color:#fff;outline:none}
+.unit[aria-pressed=true]{background:#fff;color:#14202b}
+.unit .n{font-size:12px;opacity:.75}
+.unit b{display:block;font-size:15px;line-height:1.25;margin-top:2px}
+.unit .k{position:absolute;right:10px;top:10px;width:14px;height:14px;border-radius:50%;background:#d8402f;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.unit small{display:block;font-size:13px;opacity:.85;margin-top:4px;line-height:1.35}
+.stagebox{margin-top:12px;background:#fff;color:#14202b;border-radius:8px;padding:14px 16px;font-size:15px}
+.stagebox h3{margin:0 0 6px;font-size:16px}
+.stagebox ul{margin:0;padding-left:20px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;flex-wrap:wrap;padding-block:8px}
+nav{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+nav .wrap{margin-left:auto;margin-right:auto}
+nav button:first-child{margin-left:-14px}
+nav button{font:inherit;font-size:15px;font-weight:600;border:0;background:none;color:var(--mute);padding:10px 14px;border-radius:8px;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:inset 0 -3px 0 var(--red)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+h2{font-size:clamp(24px,3vw,30px);letter-spacing:-.01em;margin:0 0 6px;line-height:1.2}
+.lead{color:var(--mute);margin:0 0 20px}
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.bar{flex:1 1 200px;height:10px;background:var(--panel);border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .25s}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:24px;padding:22px 0;border-top:1px solid var(--line)}
+.step h3{margin:0 0 10px;font-size:19px;display:flex;gap:10px;align-items:baseline}
+.step h3 .no{color:var(--red);font-variant-numeric:tabular-nums}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{margin:0 0 8px}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.checks input{width:20px;height:20px;margin-top:3px;accent-color:var(--red);flex:none}
+.checks input:checked+span{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line)}
+.side{font-size:15px}
+.why{background:var(--panel);border-left:3px solid var(--steel2);border-radius:0 8px 8px 0;padding:10px 14px;margin:0 0 10px}
+.warn{background:var(--amberbg);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:10px 14px;margin:0 0 10px}
+.warn b{color:var(--amber)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}
+.sym{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px;margin-bottom:20px}
+.sym button{font:inherit;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:14px 16px;cursor:pointer;min-height:64px}
+.sym button b{display:block;font-size:16px}
+.sym button span{color:var(--mute);font-size:14px}
+.sym button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.fix{border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.fix ol{margin:0;padding-left:0;list-style:none;counter-reset:c}
+.fix li{counter-increment:c;display:grid;grid-template-columns:2em minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.fix li::before{content:counter(c);color:#fff;background:var(--steel2);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600}
+.fix li span small{display:block;color:var(--mute);font-size:14px}
+.contact{margin-top:14px;font-weight:600}
+.chat{border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:820px}
+.log{padding:16px;min-height:220px;max-height:60vh;overflow-y:auto;background:var(--panel);display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border-radius:12px;white-space:pre-wrap;font-size:15px}
+.msg.me{align-self:flex-end;background:var(--steel);color:#fff}
+.msg.ai{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.ask{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.ask input{flex:1 1 220px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chips button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.note{color:var(--mute);font-size:14px;margin-top:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.lic{margin:0 0 20px;padding-left:22px}
+.lic li{margin-bottom:12px}
+.lic b{display:block}
+.lic span{color:var(--mute);font-size:15px}
+a.lk{display:inline-block;text-decoration:none;padding:12px 18px;font-size:16px}
+.static{list-style:none;padding:0}
+.static li{padding:8px 0 8px 28px;border-bottom:1px solid var(--line);position:relative}
+.static li::before{content:"";position:absolute;left:4px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--red)}
+@media(max-width:900px){.chain{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:720px){.step,.grid2{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media(max-width:520px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}.unit{min-height:76px}nav button{padding:10px 10px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<header class="band">
+  <div class="wrap">
+    <h1>AMPS 녹음 가이드</h1>
+    <p>실용음악과 AMPS 스튜디오 사용법과 문제 해결. 아래 신호 흐름에서 장비를 누르면 그 단계에서 확인할 것을 보여줍니다.</p>
+    <div class="chain" id="chain" role="group" aria-label="신호 흐름"></div>
+    <div class="stagebox" id="stagebox" hidden></div>
+  </div>
+</header>
+
+<nav aria-label="보기 선택"><div class="wrap" role="tablist" id="tabs">
+  <button role="tab" data-v="setup" aria-selected="true">녹음 셋팅</button>
+  <button role="tab" data-v="trouble" aria-selected="false">문제 해결</button>
+  <button role="tab" data-v="ask" aria-selected="false">Claude에게 묻기</button>
+  <button role="tab" data-v="words" aria-selected="false">용어</button>
+  <button role="tab" data-v="license" aria-selected="false">라이선스</button>
+  <button role="tab" data-v="eng" aria-selected="false">엔지니어용</button>
+</div></nav>
+
+<main>
+<section class="band" id="v-setup"><div class="wrap">
+  <h2>보컬 녹음 기본 셋팅</h2>
+  <p class="lead">위에서부터 하나씩 체크하며 진행하세요. 녹음 15분 전에 전원을 켜야 LA-2A 예열이 끝납니다.</p>
+  <div class="prog"><div class="bar" aria-hidden="true"><i id="pbar"></i></div><span id="ptext">0 / 0</span><button class="btn" id="reset">처음부터 다시</button></div>
+  <div id="steps"></div>
+</div></section>
+
+<section class="band" id="v-trouble" hidden><div class="wrap">
+  <h2>문제 해결</h2>
+  <p class="lead">증상을 고르면 신호 순서대로 확인할 것을 보여줍니다. 앞에서부터 차례로 확인하세요.</p>
+  <div class="sym" id="sym"></div>
+  <div class="fix" id="fix"></div>
+</div></section>
+
+<section class="band" id="v-ask" hidden><div class="wrap">
+  <h2>Claude에게 묻기</h2>
+  <p class="lead">이 가이드에 없는 것도 물어볼 수 있어요. Claude는 이 가이드 내용을 바탕으로 답하고, 모르는 것은 모른다고 말합니다.</p>
+  <div class="chips" id="chips"></div>
+  <div class="chat">
+    <div class="log" id="log" aria-live="polite"><div class="msg ai">무엇이든 물어보세요. 예: "콘덴서 마이크 쓸 때 순서가 뭐예요?"</div></div>
+    <form class="ask" id="askf"><input id="q" autocomplete="off" placeholder="질문을 입력하세요"><button class="btn pri" id="send">보내기</button><button class="btn" type="button" id="stop" hidden>멈추기</button></form>
+  </div>
+  <p class="note" id="asknote">Claude 답변은 보는 사람의 Claude 계정으로 동작하며, 처음 질문할 때 허용 여부를 묻습니다.</p>
+</div></section>
+
+<section class="band" id="v-words" hidden><div class="wrap">
+  <h2>용어 풀이</h2>
+  <p class="lead">소리가 지나가는 순서대로 정리했습니다.</p>
+  <div class="scroll"><table id="words"></table></div>
+</div></section>
+
+<section class="band" id="v-license" hidden><div class="wrap">
+  <h2>스튜디오 사용 라이선스</h2>
+  <p class="lead">AMPS의 장비와 공간을 빌리려면 라이선스가 있어야 합니다. 가장 중요한 것은 잘 쓰고 원상복구해서 다른 사람과 수업에 피해를 주지 않는 것입니다.</p>
+  <div class="grid2">
+    <div>
+      <h3>받는 방법</h3>
+      <ol class="lic">
+        <li><b>가이드 공부하기</b><span>녹음 셋팅 탭, 특히 "녹음이 끝난 뒤" 원상복구 순서를 익힙니다.</span></li>
+        <li><b>이론 시험 보기</b><span>구글 폼으로 10문항. 8문항 이상, 필수 3문항은 모두 맞혀야 합니다.</span></li>
+        <li><b>실기</b><span>과사무실에서 콘덴서 마이크를 빌려 본인 이름과 학번을 녹음하고, 끝난 뒤 원상복구한 모습을 확인받습니다.</span></li>
+        <li><b>발급</b><span>통과하면 라이선스 번호가 발급됩니다.</span></li>
+      </ol>
+      <p><a class="btn pri lk" href="https://docs.google.com/forms/d/e/1FAIpQLSderVzg82RdUq7_F2b1VbFwu0eKDbwF2bOn4d5rTUk22BBKdg/viewform" target="_blank" rel="noopener">라이선스 이론 시험 보기</a></p>
+      <p class="note">시험 링크: docs.google.com/forms/d/e/1FAIpQLSderVzg82RdUq7_F2b1VbFwu0eKDbwF2bOn4d5rTUk22BBKdg</p>
+    </div>
+    <div>
+      <h3>원상복구 확인 목록</h3>
+      <ul class="checks static">
+        <li>Neve 게인 OFF, +48V 꺼짐</li>
+        <li>LA-2A PEAK REDUCTION, GAIN 0</li>
+        <li>SPL 볼륨 0</li>
+        <li>Carbon 라인 게인 +3dB(바이패스) 그대로</li>
+        <li>패치 케이블 모두 뺌</li>
+        <li>세션은 바탕화면 "녹음실" 폴더에 저장</li>
+        <li>마이크 과사무실 반납, 케이블 제자리</li>
+        <li>맥 시스템 종료 후 NS-8S 끄기</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="v-eng" hidden><div class="wrap">
+  <h2>엔지니어용 상세</h2>
+  <p class="lead">다른 과 엔지니어와 관리자를 위한 배선과 고정 설정입니다. I/O Settings 2026.11.10 AMPS SETTING2, 템플릿 DIMA AMPS / Vocal REC Template 기준.</p>
+  <div class="grid2">
+    <div><h3>패치베이 (윗줄 출력 → 아랫줄 입력)</h3><p class="note">↕ 표시는 노멀 연결. 사용 후 패치 케이블은 모두 뺍니다.</p><div class="scroll"><table id="patch"></table></div></div>
+    <div>
+      <h3>Pro Tools 입력</h3><div class="scroll"><table id="ptin"></table></div>
+      <h3 style="margin-top:24px">큐 버스</h3><div class="scroll"><table id="bus"></table></div>
+      <h3 style="margin-top:24px">바꾸면 안 되는 것</h3>
+      <ul id="fixed"></ul>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  고장이나 문제가 생기면 <b style="color:var(--ink)">1층 과사무실</b>로 연락하세요. 마이크도 과사무실에서 빌리고 반납합니다. 예약은 학교 예약 시스템을 이용하며, 시간이 겹치면 수업 &gt; 개인 레슨 &gt; 학생 개인 사용 순으로 우선합니다.
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+const CHAIN=[
+ {n:'1',t:'마이크',s:'과사무실 대여',c:['콘덴서는 +48V 필요, 다이내믹은 불필요','팝필터 달기','팬텀이 켜진 채로 꽂거나 빼지 않기']},
+ {n:'2',t:'BOOTH PANEL',s:'MIC 1',c:['부스 벽 은색 패널의 MIC 1에 꽂기 (판에는 BOOHT PANEL로 적힘)','패널은 MIC 1~8만 사용','바닥 스네이크 박스는 수리 중이라 사용 안 함']},
+ {n:'3',t:'Neve 1073',s:'채널 1',c:['게인 OFF → +48V → 게인 30~40dB','TRIM 0','Z 스위치 HI/LO는 취향대로 고르기']},
+ {n:'4',t:'LA-2A',s:'컴프레서',c:['15분 예열','LIMIT/COMPRESS 스위치는 COMPRESS','PEAK REDUCTION 20~40, 후렴에서 3~5dB 감소','GAIN으로 -20dBFS 근처 맞추기']},
+ {n:'5',t:'Avid Carbon',s:'채널 1 LINE',c:['채널 1을 MIC에서 LINE으로','라인 게인이 +3dB(바이패스)인지 확인']},
+ {n:'6',t:'Pro Tools',s:'Mac Pro',c:['I/O Settings: 2026.11.10 AMPS SETTING2','템플릿: DIMA AMPS > Vocal REC Template','입력: 1073(1)-LA2A / CarbonMic1','바탕화면 "녹음실" 폴더, 48kHz/24bit']},
+ {n:'7',t:'모니터',s:'SPL · Livemix',c:['SPL: SP1 눌림 확인 후 볼륨 천천히','Livemix AD-24 전원 확인','부스 MIX-16 전원, 개인 믹서 랜 연결']}
+];
+
+const STEPS=[
+ {t:'마이크 준비',c:['1층 과사무실에서 마이크를 빌렸다 (개인 마이크도 가능)','AMPS에 비치된 마이크 케이블을 준비했다','부스 벽 BOOTH PANEL의 MIC 1에 마이크를 꽂았다 (패널은 MIC 1~8만 사용)'],why:'바닥에 놓는 검은 스네이크 박스는 현재 수리 중이라 쓰지 않습니다. 판에는 "BOOHT PANEL"로 잘못 적혀 있어요.'},
+ {t:'전원 켜기 (녹음 15분 전)',c:['책상 아래 NS-8S 순차전원기 POWER를 눌렀다','Mac Pro 위쪽 전원 버튼을 눌러 켰다','화면이 안 켜지면 디스플레이 전원 버튼을 눌렀다','컨트롤룸 Livemix AD-24 전원이 켜져 있다'],why:'LA-2A는 진공관 장비라 약 15분 예열이 필요합니다. 예열이 덜 되면 녹음은 되지만 톤이 달라집니다.',warn:'Livemix AD-24는 가끔 꺼져 있습니다. 꼭 확인하세요.'},
+ {t:'Pro Tools 세션 만들기',c:['Pro Tools를 실행했다','Dashboard에서 I/O Settings를 "2026.11.10 AMPS SETTING2"로 골랐다','Create From Template → DIMA AMPS → Vocal REC Template을 골랐다','바탕화면 "녹음실" 폴더 안에 세션을 만들었다 (권장 48kHz / 24bit)','보컬 트랙 입력이 "1073(1)-LA2A / CarbonMic1 (Mono)"이다'],why:'샘플레이트는 본인 작업에 맞게 바꿔도 되지만 24bit는 꼭 유지합니다.'},
+ {t:'Avid Carbon 입력',c:['Carbon 채널 1을 MIC에서 LINE으로 바꿨다 (Pro Tools MIC PRE 탭, 또는 Carbon 본체 채널 노브 → INPUT)','Carbon 라인 게인이 +3dB(바이패스)로 되어 있다'],why:'소리는 이미 Neve에서 키워져 들어옵니다. MIC로 두면 한 번 더 키워져 찌그러질 수 있어요.',warn:'라인 게인이 +3dB가 아니면 소리가 엄청 크게 들어옵니다. 다르면 +3dB로 되돌려 놓으세요.'},
+ {t:'Neve 1073DPA (채널 1)',c:['게인 노브를 OFF에 두었다','콘덴서 마이크라면 +48V를 눌렀다 (다이내믹은 누르지 않음)','게인을 30~40dB 정도로 올렸다','TRIM은 0에 두었다'],why:'게인을 OFF로 두고 팬텀을 켜야 "퍽" 하는 큰 잡음이 장비와 스피커로 가지 않습니다. 가장 큰 부분(후렴)을 불러보게 하고 게인을 맞추세요.',z:true},
+ {t:'LA-2A 컴프레서',c:['왼쪽 LIMIT / COMPRESS 스위치를 COMPRESS로 바꿨다','오른쪽 미터 노브를 GAIN REDUCTION에 두고, 소리 없을 때 바늘이 0인지 봤다','PEAK REDUCTION을 20~40에 두었다 (후렴에서 바늘이 3~5dB 줄면 안전)','GAIN을 올려 Pro Tools 미터가 -20dBFS 근처에서 움직이게 맞췄다'],why:'PEAK REDUCTION은 "얼마나 눌러줄지", GAIN은 "눌러준 뒤 얼마나 키울지"입니다. 녹음 때 너무 많이 누르면 되돌릴 수 없어서 가볍게만 씁니다.'},
+ {t:'컨트롤룸 스피커',c:['SPL 모니터 컨트롤러의 MIX 버튼 중 SP1이 눌려 있다','볼륨을 0에서 천천히 올렸다'],why:'팬텀을 켠 다음에 볼륨을 올려야 잡음이 스피커로 나가지 않습니다.'},
+ {t:'부스 헤드폰 (Livemix)',c:['부스 랙의 Livemix MIX-16 전원을 켰다','개인 믹서를 MIX-16의 CONTROL SURFACE PORTS 1~8 중 빈 포트에 랜선으로 연결했다 (전원 자동)','헤드폰 볼륨을 0에서 시작해 올렸다','1-2 MR, 3-4 보컬+리버브, 7-8 클릭, 9 토크백이 들린다','컨트롤룸 AD-24에 해당 채널 불이 들어온다'],why:'개인 믹서마다 MR, 내 목소리, 클릭 크기를 따로 조절할 수 있습니다.'},
+ {t:'녹음이 끝난 뒤',c:['Pro Tools 트랙 녹음 버튼을 끄고 뮤트했다','세션을 저장하고 바탕화면 "녹음실" 폴더에 있는지 확인했다','SPL 볼륨을 0으로 내렸다','Neve 게인을 OFF로 하고 +48V를 껐다','LA-2A PEAK REDUCTION과 GAIN을 0으로 돌렸다 (미터 노브는 그대로)','빌린 마이크는 과사무실에 반납, 케이블은 AMPS 제자리에 정리했다','맥을 Apple 메뉴 → 시스템 종료로 끄고 화면이 꺼진 것을 확인했다','NS-8S 순차전원기를 껐다'],warn:'맥을 끄기 전에 NS-8S를 끄면 세션 파일이 손상될 수 있습니다. 스피커 볼륨을 먼저 내린 뒤 팬텀을 끄세요.'}
+];
+
+const TROUBLE=[
+ {k:'none',t:'녹음 소리가 안 들어와요',d:'Pro Tools 미터가 안 움직임',c:[['마이크가 BOOTH PANEL MIC 1에 꽂혀 있나요?','스네이크 박스가 아니라 벽 패널입니다.'],['콘덴서 마이크라면 Neve 채널 1의 +48V가 켜져 있나요?',''],['Neve 게인이 OFF에 멈춰 있지 않나요? TRIM이 너무 내려가 있지 않나요?',''],['LA-2A 전원이 ON이고 GAIN이 0이 아닌가요?','마무리 때 0으로 돌려두므로 꼭 올려야 합니다.'],['Carbon 채널 1이 LINE인가요?',''],['I/O Settings가 2026.11.10 AMPS SETTING2인가요?',''],['트랙 입력이 1073(1)-LA2A / CarbonMic1이고 녹음 버튼이 켜져 있나요?','']]},
+ {k:'loud',t:'소리가 너무 크게, 찌그러져 들어와요',d:'미터가 빨갛게 됨',c:[['Carbon 라인 게인이 +3dB(바이패스)인가요?','가장 흔한 원인입니다. 다르면 +3dB로 되돌리세요.'],['Carbon 채널 1이 MIC가 아니라 LINE인가요?',''],['Neve 게인을 30~40dB로 낮춰보세요.',''],['LA-2A GAIN을 내려 -20dBFS 근처로 맞추세요.',''],['Z 스위치를 바꿨다면 게인을 다시 맞추세요.','HI가 조금 더 크게 들어옵니다.']]},
+ {k:'spk',t:'스피커에서 소리가 안 나요',d:'컨트롤룸 모니터',c:[['SPL의 MIX 버튼 SP1이 눌려 있나요?',''],['SPL 볼륨이 올라가 있나요?',''],['Pro Tools Playback Engine이 Carbon인가요?',''],['트랙이 뮤트되어 있지 않나요?',''],['NS-8S로 모든 장비 전원이 켜졌나요?','']]},
+ {k:'hp',t:'부스 헤드폰이 안 들려요',d:'Livemix',c:[['컨트롤룸 Livemix AD-24 전원이 켜져 있나요?','가끔 꺼져 있습니다.'],['부스 랙 Livemix MIX-16 전원이 켜져 있나요?',''],['개인 믹서가 MIX-16 CONTROL SURFACE PORTS에 랜선으로 연결되어 있나요?',''],['개인 믹서 MASTER VOLUME이 올라가 있나요?',''],['채널 1-2 MR, 3-4 보컬, 7-8 클릭, 9 토크백을 확인하세요.','AD-24에 채널 불이 들어오는지도 봅니다.']]},
+ {k:'mac',t:'맥이나 화면이 안 켜져요',d:'전원',c:[['NS-8S 순차전원기가 켜져 있나요?',''],['Mac Pro 위쪽 전원 버튼을 한 번 눌러보세요.','자동으로 켜지지 않습니다.'],['디스플레이 전원 버튼을 눌러보세요.','']]},
+ {k:'tone',t:'소리 톤이 평소와 달라요',d:'먹먹함, 날카로움',c:[['LA-2A를 켠 지 15분이 지났나요?','진공관 예열 전에는 톤이 다릅니다.'],['LA-2A 스위치가 LIMIT가 아니라 COMPRESS인가요?',''],['Neve Z 스위치를 HI/LO 바꿔 들어보세요.','HI는 밝고 또렷, LO는 부드럽고 두툼합니다.'],['PEAK REDUCTION이 너무 많이(5dB 이상) 누르고 있지 않나요?','']]},
+ {k:'pop',t:'"퍽" 하는 큰 잡음이 났어요',d:'팬텀, 케이블',c:[['팬텀을 켜거나 끌 때 Neve 게인을 OFF로 했나요?',''],['스피커와 헤드폰 볼륨을 내린 뒤 팬텀을 껐나요?',''],['팬텀이 켜진 채로 마이크를 꽂거나 빼지 않았나요?','마이크가 상할 수 있습니다.']]}
+];
+
+const WORDS=[['프리앰프 (Mic Pre)','마이크의 아주 작은 소리를 녹음할 수 있는 크기로 키워주는 장비. Neve 1073, Avalon, Manley, Midas, OctoPre가 모두 프리앰프입니다.'],['게인 (Gain)','프리앰프가 소리를 얼마나 키울지 정하는 노브. 너무 높으면 찌그러지고, 너무 낮으면 잡음이 커집니다.'],['팬텀 전원 (+48V)','콘덴서 마이크를 움직이는 전기를 마이크 케이블로 보내주는 버튼. 다이내믹 마이크에는 필요 없습니다.'],['Z (임피던스)','Neve가 마이크를 받아들이는 저항. HI(약 1200Ω)는 밝고 또렷하게, LO(약 300Ω)는 부드럽고 두툼하게 들립니다.'],['컴프레서 (LA-2A)','큰 소리는 줄이고 작은 소리와의 차이를 좁혀 노래 볼륨을 고르게 만드는 장비.'],['진공관 / 예열','LA-2A 안의 전구처럼 생긴 부품. 약 15분 데워져야 원래 소리가 납니다.'],['오디오 인터페이스 (Carbon)','장비에서 나온 소리를 컴퓨터가 알아듣는 디지털 신호로 바꿔 Pro Tools로 보내는 장비.'],['dBFS / -20dBFS','Pro Tools 미터 단위. 0에 닿으면 소리가 깨집니다. -20 근처면 여유 있고 안전합니다.'],['패치베이','장비 연결 단자를 한곳에 모은 판. 기본 녹음은 케이블을 꽂지 않아도 됩니다.'],['큐 (Cue) / Livemix','부스에서 연주자가 헤드폰으로 듣는 소리. 개인 믹서로 각자 크기를 조절합니다.'],['클릭 (Click)','박자를 맞추기 위한 메트로놈 소리.'],['토크백 (Talkback)','컨트롤룸에서 부스에 있는 사람에게 말을 거는 기능.'],['모니터 컨트롤러 (SPL)','컨트롤룸 스피커 볼륨과 스피커 선택을 하는 장비.'],['순차전원기 (NS-8S)','장비 전원을 정해진 순서로 켜고 꺼서 잡음과 고장을 막아주는 장비.']];
+
+const PATCH=[['1–8','Booth Snake 1–8','Midas XL48 Mic In 1–8','↕'],['9–16','Booth Snake 9–16','OctoPre Mic In 1–8','↕'],['17–18','Wall Panel 1–2','Neve 1073 Mic In 1–2','↕'],['19–20','Wall Panel 3–4','Manley TNT Mic In 1–2','↕'],['21','Wall Panel 5','Avalon 737 Mic In','↕'],['22','–','Avalon 737 Line In',''],['23–24','–','Neve 1073 Line In 1–2',''],['25–29','–','Carbon Pre 1–5',''],['30–32','Wall Panel 6–8','Carbon Pre 6–8','↕'],['33','Neve 1073 Out 1','LA-2A In','↕'],['35','LA-2A Out','Carbon Line In 1','↕'],['36','Neve 1073 Out 2','Carbon Line In 2','↕'],['37','Avalon 737 Out','Carbon Line In 3','↕'],['38–39','Manley TNT Out 1–2','Carbon Line In 4–5','↕'],['40','–','Carbon Line In 6',''],['41–42','CR AUX Panel 1–2','Carbon Line In 7–8',''],['43–48','CR AUX Panel 3–8','–','']];
+const PTIN=[['1073(1)-LA2A / CarbonMic1','Neve ch1 → LA-2A'],['1073 / CarbonMic2','Neve ch2'],['AVALON / CarbonMic3','Avalon 737'],['TNT(1) / CarbonMic4','Manley TNT ch1'],['TNT(2) / CarbonMic5','Manley TNT ch2'],['MIC/LINE 6–8','Carbon Pre 6–8'],['XL48 Mic1–8','Midas XL48 (스네이크 수리 중)'],['OCTOPRE Mic1–8','OctoPre (스네이크 수리 중)'],['TALKBACK','토크백 마이크']];
+const BUS=[['MON 1-2','MR','1–2'],['MON 3-4','보컬 + 리버브','3–4'],['MON 7-8','클릭','7–8'],['TALKBACK','토크백','9'],['MON L-R','컨트롤룸 (SPL)','–']];
+const FIXED=['Carbon 라인 인 게인은 바이패스(+3dB) 유지','맥 화면의 "변경금지" 표시 설정','I/O Settings 프리셋과 DIMA AMPS 템플릿 자체 (필요하면 세션 안에서만 변경)','Avid HDX 카드와 Artist Mix는 사용하지 않음','벽 패널은 MIC 1~8만 사용, 스네이크는 수리 중','전원은 NS-8S로만, 끄기 전 맥 먼저 종료'];
+
+/* signal chain */
+const chain=$('#chain'),box=$('#stagebox');
+chain.innerHTML=CHAIN.map((u,i)=>`<button class="unit" data-i="${i}" aria-pressed="false"><span class="k"></span><span class="n">${u.n}</span><b>${esc(u.t)}</b><small>${esc(u.s)}</small></button>`).join('');
+chain.addEventListener('click',e=>{const b=e.target.closest('.unit');if(!b)return;const on=b.getAttribute('aria-pressed')==='true';chain.querySelectorAll('.unit').forEach(x=>x.setAttribute('aria-pressed','false'));if(on){box.hidden=true;return}b.setAttribute('aria-pressed','true');const u=CHAIN[+b.dataset.i];box.innerHTML=`<h3>${esc(u.n)}. ${esc(u.t)}에서 확인할 것</h3><ul>${u.c.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;box.hidden=false});
+
+/* tabs */
+/* 탭 숨기기: 숨길 탭 이름을 HIDE에 넣고, 다시 보이게 하려면 빼면 됩니다. (setup, trouble, ask, words, license, eng) */
+const HIDE=['license','ask'];
+document.querySelectorAll('#tabs button').forEach(b=>{if(HIDE.includes(b.dataset.v))b.remove()});
+const views=['setup','trouble','ask','words','license','eng'].filter(x=>!HIDE.includes(x));
+function show(v){if(!views.includes(v))v='setup';views.forEach(x=>{$('#v-'+x).hidden=x!==v});document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v?'true':'false'))}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){}});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+
+/* steps */
+let done={};try{done=JSON.parse(localStorage.getItem('amps-done')||'{}')}catch(_){}
+const ztable=`<div class="scroll"><table><tr><th>Z 스위치</th><th>소리</th><th>이럴 때</th></tr><tr><td><b>HI</b> 약 1200Ω</td><td>밝고 또렷, 조금 더 크게</td><td>목소리가 답답하거나 어두울 때</td></tr><tr><td><b>LO</b> 약 300Ω</td><td>부드럽고 두툼, 따뜻하게</td><td>목소리가 날카롭거나 치찰음이 셀 때</td></tr></table></div><p class="note">정답은 없어요. 둘 다 들어보고 고르고, 바꾼 뒤에는 게인을 다시 맞추세요.</p>`;
+$('#steps').innerHTML=STEPS.map((s,i)=>`<article class="step"><div><h3><span class="no">${i}</span>${esc(s.t)}</h3><ul class="checks">${s.c.map((c,j)=>`<li><label><input type="checkbox" id="c${i}-${j}" ${done['c'+i+'-'+j]?'checked':''}><span>${esc(c)}</span></label></li>`).join('')}</ul></div><div class="side">${s.warn?`<p class="warn"><b>주의</b> ${esc(s.warn)}</p>`:''}${s.why?`<p class="why"><b>왜?</b> ${esc(s.why)}</p>`:''}${s.z?ztable:''}</div></article>`).join('');
+function prog(){const all=document.querySelectorAll('#steps input'),n=[...all].filter(x=>x.checked).length;$('#pbar').style.width=(all.length?n/all.length*100:0)+'%';$('#ptext').textContent=n+' / '+all.length}
+$('#steps').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;done[e.target.id]=e.target.checked;try{localStorage.setItem('amps-done',JSON.stringify(done))}catch(_){}prog()});
+$('#reset').onclick=()=>{done={};try{localStorage.removeItem('amps-done')}catch(_){}document.querySelectorAll('#steps input').forEach(x=>x.checked=false);prog()};
+prog();
+
+/* trouble */
+const sym=$('#sym'),fix=$('#fix');
+sym.innerHTML=TROUBLE.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===0}"><b>${esc(t.t)}</b><span>${esc(t.d)}</span></button>`).join('');
+function tshow(i){const t=TROUBLE[i];sym.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i?'true':'false'));fix.innerHTML=`<h3 style="margin:0 0 8px">${esc(t.t)}</h3><ol>${t.c.map(([a,b])=>`<li><span>${esc(a)}${b?`<small>${esc(b)}</small>`:''}</span></li>`).join('')}</ol><p class="contact">여기까지 확인해도 안 되면 장비 설정을 더 바꾸지 말고 1층 과사무실로 연락하세요.</p>`}
+sym.addEventListener('click',e=>{const b=e.target.closest('button');if(b)tshow(+b.dataset.i)});
+tshow(0);
+
+/* words + engineer */
+$('#words').innerHTML='<tr><th>용어</th><th>쉬운 설명</th></tr>'+WORDS.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
+$('#patch').innerHTML='<tr><th>번호</th><th>윗줄</th><th>아랫줄</th><th>노멀</th></tr>'+PATCH.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('');
+$('#ptin').innerHTML='<tr><th>입력 이름</th><th>소스</th></tr>'+PTIN.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('');
+$('#bus').innerHTML='<tr><th>버스</th><th>내용</th><th>Livemix</th></tr>'+BUS.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('');
+$('#fixed').innerHTML=FIXED.map(x=>`<li>${esc(x)}</li>`).join('');
+
+/* Claude */
+const GUIDE=[
+ 'AMPS 스튜디오 신호 흐름: '+CHAIN.map(u=>u.t+'('+u.s+'): '+u.c.join('; ')).join(' / '),
+ '보컬 녹음 단계: '+STEPS.map((s,i)=>i+'. '+s.t+': '+s.c.join('; ')+(s.why?' (이유: '+s.why+')':'')+(s.warn?' (주의: '+s.warn+')':'')).join(' | '),
+ 'Z 스위치: HI 약 1200Ω 밝고 또렷, LO 약 300Ω 부드럽고 두툼. 바꾸면 게인 다시 맞추기.',
+ '문제 해결: '+TROUBLE.map(t=>t.t+': '+t.c.map(c=>c[0]+(c[1]?' ('+c[1]+')':'')).join('; ')).join(' | '),
+ '용어: '+WORDS.map(w=>w[0]+' = '+w[1]).join(' / '),
+ '패치베이: '+PATCH.map(r=>r[0]+' '+r[1]+' -> '+r[2]+(r[3]?' (노멀)':'')).join('; '),
+ 'Pro Tools 입력: '+PTIN.map(r=>r[0]+' = '+r[1]).join('; '),
+ '큐 버스: '+BUS.map(r=>r[0]+' = '+r[1]+' (Livemix '+r[2]+')').join('; '),
+ '고정 설정: '+FIXED.join('; '),
+ '기타: 고장이나 문제는 1층 과사무실로 연락. 마이크는 1층 과사무실에서 대여, 케이블은 AMPS 비치. 세션은 바탕화면 "녹음실" 폴더, 권장 48kHz/24bit(24bit 필수). 예약은 학교 예약 시스템, 우선순위 수업 > 개인 레슨 > 학생 개인 사용. Artist Mix와 HDX 카드는 사용 안 함.'
+].join('\n');
+const RULES='너는 대학교 실용음악과 AMPS 녹음 스튜디오의 안내 도우미야. 질문하는 사람은 주로 작곡, 성악, 기악 전공 1~3학년 학생이고 가끔 다른 과 엔지니어야. 아래 [가이드] 내용을 근거로 한국어로 쉽고 짧게 답해. 단계가 필요하면 번호 목록으로 써. 이 스튜디오의 장비 설정이나 배선처럼 가이드에 없는 것은 추측하지 말고 "가이드에 없는 내용"이라고 말한 뒤 1층 과사무실에 문의하라고 안내해. 일반적인 녹음 지식(마이크 거리, 발성 등)은 알려줘도 되지만 이 스튜디오 설정과 다르게 말하지 마. 고정 설정(Carbon 라인 게인 +3dB, 변경금지 항목)을 바꾸라고 하지 마. 마크다운 굵게 표시는 쓰지 마.\n\n[가이드]\n'+GUIDE;
+const QS=['콘덴서 마이크 쓸 때 순서가 뭐예요?','헤드폰에서 클릭이 안 들려요','LA-2A는 왜 예열해야 해요?','Z 스위치 HI랑 LO 중에 뭘 써요?'];
+$('#chips').innerHTML=QS.map(q=>`<button type="button">${esc(q)}</button>`).join('');
+const log=$('#log'),qi=$('#q'),send=$('#send'),stopb=$('#stop'),note=$('#asknote');
+let turns=[],ctl=null,sample=null,off=false;
+function add(cls,t){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function disable(msg){off=true;send.disabled=true;qi.disabled=true;$('#chips').hidden=true;note.textContent=msg}
+const MSG={rate_limited:'질문이 너무 많아요. 잠시 후 다시 시도해 주세요.',session_expired:'Claude에 다시 로그인해 주세요.',refused:'이 질문에는 답할 수 없어요. 다르게 물어봐 주세요.',empty_completion:'답이 비어 있어요. 질문을 조금 바꿔 보세요.',prompt_too_large:'대화가 너무 길어요. 페이지를 새로고침해 주세요.'};
+async function ask(q){q=q.trim();if(!q||off)return;if(!sample){add('ai','지금은 Claude에 연결할 수 없어요. 문제 해결 탭을 이용하거나 1층 과사무실에 문의하세요.');return}
+ add('me',q);turns.push({role:'user',content:q});if(turns.length>12)turns=turns.slice(-12);while(turns[0]&&turns[0].role!=='user')turns.shift();
+ const out=add('ai','생각하는 중...');qi.value='';send.disabled=true;stopb.hidden=false;ctl=new AbortController();
+ try{const r=await sample([{role:'user',content:RULES},...turns],{cache:false,signal:ctl.signal,onText:({text})=>{out.textContent=text;log.scrollTop=log.scrollHeight}});turns.push({role:'assistant',content:r.text});if(r.truncated)add('ai','(답이 길어 중간에 끊겼어요. 나눠서 물어봐 주세요.)')}
+ catch(e){out.textContent=e&&e.text?e.text:'';const c=e&&e.code;if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)){out.textContent='Claude 답변을 사용할 수 없어요. 문제 해결 탭을 이용하세요.';disable('이 화면에서는 Claude 답변을 쓸 수 없습니다. 문제 해결 탭과 1층 과사무실을 이용하세요.')}else if(c!=='cancelled'){if(!out.textContent)out.textContent=MSG[c]||'연결에 문제가 있어요. 다시 보내 보세요.';turns.pop()}else{turns.pop();if(!out.textContent)out.remove()}}
+ finally{if(!off)send.disabled=false;stopb.hidden=true;ctl=null}}
+$('#askf').addEventListener('submit',e=>{e.preventDefault();ask(qi.value)});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+stopb.onclick=()=>ctl&&ctl.abort();
+(async()=>{try{sample=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(_){sample=null}if(!sample)disable('이 화면에서는 Claude 답변을 쓸 수 없습니다. Claude에 로그인한 상태로 열면 사용할 수 있어요. 문제 해결 탭과 1층 과사무실을 이용하세요.')})();
+}
+</script>
+
+</html>
