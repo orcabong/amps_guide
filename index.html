@@ -175,7 +175,7 @@ a.lk{display:inline-block;text-decoration:none;padding:12px 18px;font-size:16px}
     <form id="rform" class="rform" hidden>
       <label>장비 <select name="equip" required><option value="">고르세요</option></select></label>
       <label>증상 <textarea name="symptom" rows="4" maxlength="1000" required placeholder="예: Neve 1채널에서 지지직 잡음이 나요. 게인을 올리면 더 커져요."></textarea></label>
-      <label>발견 일시 <input name="when" maxlength="40" placeholder="예: 12/8 오후 3시"></label>
+      <label>발견 일시 <input name="when" maxlength="40" placeholder="예: 12/8 오후 3시" required></label>
       <label>학과 <select name="major" required><option value="">고르세요</option><option>작곡과</option><option>성악과</option><option>기악과</option><option value="타전공">타전공</option><option value="기타">기타 (교수님, 직원)</option></select></label>
       <label id="otherwrap" hidden><input name="majorOther" maxlength="30" placeholder="학과 이름 (예: 음향제작과)" aria-label="타전공 학과 이름"></label>
       <div class="row2"><label>이름 <input name="name" maxlength="30" required></label><label><span id="sidlabel">학번</span> <input name="sid" maxlength="20" inputmode="numeric" required></label></div>
@@ -335,7 +335,7 @@ if(REPORT_ENDPOINT){const f=$('#rform');const fillEquip=l=>{const cur=f.equip.va
  const majorSync=()=>{const v=f.major.value;$('#otherwrap').hidden=v!=='타전공';f.majorOther.required=v==='타전공';f.sid.required=v!=='기타';$('#sidlabel').textContent=v==='기타'?'학번 (선택)':'학번'};
  f.major.addEventListener('change',majorSync);majorSync();
  f.addEventListener('submit',async e=>{e.preventDefault();const m=$('#rmsg'),b=$('#rsend');
-  const v=f.major.value;let miss=[];if(!f.equip.value)miss.push('장비');if(!f.symptom.value.trim())miss.push('증상');if(!v)miss.push('학과');if(v==='타전공'&&!f.majorOther.value.trim())miss.push('학과 이름');if(!f.name.value.trim())miss.push('이름');if(v!=='기타'&&!f.sid.value.trim())miss.push('학번');
+  const v=f.major.value;let miss=[];if(!f.equip.value)miss.push('장비');if(!f.symptom.value.trim())miss.push('증상');if(!f.when.value.trim())miss.push('발견 일시');if(!v)miss.push('학과');if(v==='타전공'&&!f.majorOther.value.trim())miss.push('학과 이름');if(!f.name.value.trim())miss.push('이름');if(v!=='기타'&&!f.sid.value.trim())miss.push('학번');
   if(miss.length){m.textContent=miss.join(', ')+'을(를) 적어 주세요.';return}
   const fd=new URLSearchParams();['equip','symptom','when','name','sid','website'].forEach(k=>fd.append(k,f[k].value));fd.append('contact',v==='타전공'?'타전공: '+f.majorOther.value.trim():v==='기타'?'기타 (교수님, 직원)':v);
   b.disabled=true;m.textContent='보내는 중...';
