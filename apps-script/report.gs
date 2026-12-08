@@ -25,7 +25,7 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sh = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : ss.getSheets()[0];
     sh.appendRow([new Date(), equip, symptom, clean_(p.when, 40), clean_(p.name, 30),
-                  clean_(p.sid, 20), clean_(p.contact, 60), '접수', '']);
+                  clean_(p.sid, 20), clean_(p.contact, 60) /* 전공 */, '접수', '']);
   } finally {
     lock.releaseLock();
   }
