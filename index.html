@@ -130,11 +130,11 @@ a.lk{display:inline-block;text-decoration:none;padding:12px 18px;font-size:16px}
 <nav aria-label="보기 선택"><div class="wrap" role="tablist" id="tabs">
   <button role="tab" data-v="setup" aria-selected="true">녹음 셋팅</button>
   <button role="tab" data-v="trouble" aria-selected="false">문제 해결</button>
-  <button role="tab" data-v="status" aria-selected="false">장비 상태</button>
   <button role="tab" data-v="ask" aria-selected="false">Claude에게 묻기</button>
   <button role="tab" data-v="words" aria-selected="false">용어</button>
   <button role="tab" data-v="license" aria-selected="false">라이선스</button>
   <button role="tab" data-v="eng" aria-selected="false">엔지니어용</button>
+  <button role="tab" data-v="status" aria-selected="false">장비 상태 · 고장 제보</button>
 </div></nav>
 
 <main>
@@ -294,7 +294,7 @@ chain.addEventListener('click',e=>{const b=e.target.closest('.unit');if(!b)retur
 /* 탭 숨기기: 숨길 탭 이름을 HIDE에 넣고, 다시 보이게 하려면 빼면 됩니다. (setup, trouble, ask, words, license, eng) */
 const HIDE=['license','ask'];
 document.querySelectorAll('#tabs button').forEach(b=>{if(HIDE.includes(b.dataset.v))b.remove()});
-const views=['setup','trouble','status','ask','words','license','eng'].filter(x=>!HIDE.includes(x));
+const views=['setup','trouble','ask','words','license','eng','status'].filter(x=>!HIDE.includes(x));
 function show(v){if(!views.includes(v))v='setup';views.forEach(x=>{$('#v-'+x).hidden=x!==v});document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v?'true':'false'))}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){}});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
