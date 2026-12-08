@@ -97,6 +97,17 @@ a.lk{display:inline-block;text-decoration:none;padding:12px 18px;font-size:16px}
 .static{list-style:none;padding:0}
 .static li{padding:8px 0 8px 28px;border-bottom:1px solid var(--line);position:relative}
 .static li::before{content:"";position:absolute;left:4px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--red)}
+.notice-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--amberbg);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:10px 14px;margin:0 0 18px;font-size:15px}
+.notice-bar button{font:inherit;font-weight:600;border:0;background:none;color:var(--amber);cursor:pointer;padding:4px 0;text-decoration:underline}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:12px;margin-bottom:24px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;border-top:5px solid var(--mute)}
+.card.s-bad{border-top-color:var(--red)}.card.s-lim{border-top-color:var(--amber)}.card.s-chk{border-top-color:var(--steel2)}.card.s-ok{border-top-color:var(--ok)}
+.card .tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;color:#fff;background:var(--mute)}
+.s-bad .tag{background:var(--red)}.s-lim .tag{background:var(--amber)}.s-chk .tag{background:var(--steel2)}.s-ok .tag{background:var(--ok)}
+.card h3{margin:8px 0 6px;font-size:18px}
+.card p{margin:0 0 6px;font-size:15px}
+.card .alt{color:var(--mute)}
+.card .date{font-size:13px;color:var(--mute);margin:0}
 @media(max-width:900px){.chain{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:720px){.step,.grid2{grid-template-columns:minmax(0,1fr);gap:10px}}
 @media(max-width:520px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}.unit{min-height:76px}nav button{padding:10px 10px;font-size:14px}}
@@ -115,6 +126,7 @@ a.lk{display:inline-block;text-decoration:none;padding:12px 18px;font-size:16px}
 <nav aria-label="보기 선택"><div class="wrap" role="tablist" id="tabs">
   <button role="tab" data-v="setup" aria-selected="true">녹음 셋팅</button>
   <button role="tab" data-v="trouble" aria-selected="false">문제 해결</button>
+  <button role="tab" data-v="status" aria-selected="false">장비 상태</button>
   <button role="tab" data-v="ask" aria-selected="false">Claude에게 묻기</button>
   <button role="tab" data-v="words" aria-selected="false">용어</button>
   <button role="tab" data-v="license" aria-selected="false">라이선스</button>
@@ -123,6 +135,7 @@ a.lk{display:inline-block;text-decoration:none;padding:12px 18px;font-size:16px}
 
 <main>
 <section class="band" id="v-setup"><div class="wrap">
+  <div class="notice-bar" id="nbar" hidden><span id="ntext"></span><button type="button" id="ngo">장비 상태 보기</button></div>
   <h2>보컬 녹음 기본 셋팅</h2>
   <p class="lead">위에서부터 하나씩 체크하며 진행하세요. 녹음 15분 전에 전원을 켜야 LA-2A 예열이 끝납니다.</p>
   <div class="prog"><div class="bar" aria-hidden="true"><i id="pbar"></i></div><span id="ptext">0 / 0</span><button class="btn" id="reset">처음부터 다시</button></div>
@@ -145,6 +158,18 @@ a.lk{display:inline-block;text-decoration:none;padding:12px 18px;font-size:16px}
     <form class="ask" id="askf"><input id="q" autocomplete="off" placeholder="질문을 입력하세요"><button class="btn pri" id="send">보내기</button><button class="btn" type="button" id="stop" hidden>멈추기</button></form>
   </div>
   <p class="note" id="asknote">Claude 답변은 보는 사람의 Claude 계정으로 동작하며, 처음 질문할 때 허용 여부를 묻습니다.</p>
+</div></section>
+
+<section class="band" id="v-status" hidden><div class="wrap">
+  <h2>장비 상태 · 고장 제보</h2>
+  <p class="lead">지금 쓸 수 없거나 사용이 제한된 장비입니다. 녹음 셋팅 전에 확인하세요.</p>
+  <div class="cards" id="cards"></div>
+  <p class="note" id="snote"></p>
+  <div class="fix">
+    <h3 style="margin:0 0 8px">고장이나 이상을 발견했다면</h3>
+    <p style="margin:0 0 10px">고장 난 장비는 억지로 쓰거나 설정을 바꾸지 말고, 과사무실 혹은 조교님께 알려 주세요. 언제, 어떤 장비가, 어떻게 이상했는지 적거나 사진을 찍어 두면 빨리 고칠 수 있습니다.</p>
+    <p id="rwrap" hidden><a class="btn pri lk" id="rlink" target="_blank" rel="noopener">고장 제보하기</a></p>
+  </div>
 </div></section>
 
 <section class="band" id="v-words" hidden><div class="wrap">
@@ -256,7 +281,7 @@ chain.addEventListener('click',e=>{const b=e.target.closest('.unit');if(!b)retur
 /* 탭 숨기기: 숨길 탭 이름을 HIDE에 넣고, 다시 보이게 하려면 빼면 됩니다. (setup, trouble, ask, words, license, eng) */
 const HIDE=['license','ask'];
 document.querySelectorAll('#tabs button').forEach(b=>{if(HIDE.includes(b.dataset.v))b.remove()});
-const views=['setup','trouble','ask','words','license','eng'].filter(x=>!HIDE.includes(x));
+const views=['setup','trouble','status','ask','words','license','eng'].filter(x=>!HIDE.includes(x));
 function show(v){if(!views.includes(v))v='setup';views.forEach(x=>{$('#v-'+x).hidden=x!==v});document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v?'true':'false'))}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){}});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
@@ -277,6 +302,21 @@ sym.innerHTML=TROUBLE.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===0}">
 function tshow(i){const t=TROUBLE[i];sym.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i?'true':'false'));fix.innerHTML=`<h3 style="margin:0 0 8px">${esc(t.t)}</h3><ol>${t.c.map(([a,b])=>`<li><span>${esc(a)}${b?`<small>${esc(b)}</small>`:''}</span></li>`).join('')}</ol><p class="contact">여기까지 확인해도 안 되면 장비 설정을 더 바꾸지 말고 1층 과사무실로 연락하세요.</p>`}
 sym.addEventListener('click',e=>{const b=e.target.closest('button');if(b)tshow(+b.dataset.i)});
 tshow(0);
+
+/* equipment status: 구글 시트 "AMPS 장비 상태 공지"에서 읽어옴. 시트가 안 열리면 아래 STATUS_FALLBACK을 보여줌 */
+const STATUS_SHEET='https://docs.google.com/spreadsheets/d/1YSW5RSLxgDLgaXvS3iVkmW4l52q6tlYehf4SGSArlgk/gviz/tq?tqx=out:csv';
+const REPORT_URL=''; /* 고장 제보 구글 폼 주소를 넣으면 버튼이 나타남 */
+const STATUS_FALLBACK=[['Y','사용 불가','Focusrite OctoPre','클럭 문제로 전원을 꺼 두었습니다. 현재 시스템에서 쓸 수 있는 프리는 최대 16개입니다.','다른 프리앰프(Neve 1073 / Avalon 737 / Manley TNT / Carbon / Midas XL48)를 쓰세요.','2026-12-08'],['Y','제한 사용','부스 스네이크','팬텀(+48V)이 필요한 마이크는 쓸 수 없습니다.','콘덴서 마이크는 부스 벽 패널 MIC 1~8에 꽂으세요.','2026-12-08']];
+function csv(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+function scls(s){return /불가|고장/.test(s)?'s-bad':/제한/.test(s)?'s-lim':/점검/.test(s)?'s-chk':/정상/.test(s)?'s-ok':''}
+function renderStatus(rows,live){const list=rows.filter(r=>r[2]&&String(r[0]).trim().toUpperCase()!=='N');const order={'s-bad':0,'s-lim':1,'s-chk':2,'':3,'s-ok':4};list.sort((a,b)=>order[scls(a[1])]-order[scls(b[1])]);
+ $('#cards').innerHTML=list.length?list.map(r=>`<article class="card ${scls(r[1])}"><span class="tag">${esc(r[1]||'공지')}</span><h3>${esc(r[2])}</h3>${r[3]?`<p>${esc(r[3])}</p>`:''}${r[4]?`<p class="alt">대신: ${esc(r[4])}</p>`:''}${r[5]?`<p class="date">공지 ${esc(r[5])}</p>`:''}</article>`).join(''):'<p>현재 공지된 장비 문제가 없습니다.</p>';
+ $('#snote').textContent=live?'':'최신 공지를 불러오지 못해 저장된 공지를 보여줍니다. 과사무실 혹은 조교님께 최신 상태를 확인하세요.';
+ const bad=list.filter(r=>scls(r[1])!=='s-ok');if(bad.length){$('#ntext').textContent='현재 '+bad.map(r=>r[2]+'('+r[1]+')').join(', ')+' 공지가 있어요.';$('#nbar').hidden=false}else $('#nbar').hidden=true}
+$('#ngo').onclick=()=>{show('status');try{history.replaceState(null,'','#status')}catch(_){}};
+if(REPORT_URL){$('#rlink').href=REPORT_URL;$('#rwrap').hidden=false}
+renderStatus(STATUS_FALLBACK,false);$('#snote').textContent='최신 공지를 불러오는 중...';
+fetch(STATUS_SHEET,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=csv(t.trim());if(!rows.length||!/장비/.test(rows[0].join()))throw 0;renderStatus(rows.slice(1),true)}).catch(()=>renderStatus(STATUS_FALLBACK,false));
 
 /* words + engineer */
 $('#words').innerHTML='<tr><th>용어</th><th>쉬운 설명</th></tr>'+WORDS.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
