@@ -321,7 +321,7 @@ tshow(0);
 const STATUS_SHEET='https://docs.google.com/spreadsheets/d/1YSW5RSLxgDLgaXvS3iVkmW4l52q6tlYehf4SGSArlgk/gviz/tq?tqx=out:csv&gid=1455921428';
 const EQUIP_SHEET='https://docs.google.com/spreadsheets/d/1YSW5RSLxgDLgaXvS3iVkmW4l52q6tlYehf4SGSArlgk/gviz/tq?tqx=out:csv&gid=1095096415'; /* 같은 시트의 "장비 목록" 탭 */
 const REPORT_ENDPOINT='https://script.google.com/macros/s/AKfycbx2NQ63dK7PufTin-YlCsDWBF7V5zlOeia5YZsc10TUjuGmoOXu5pARvfgiSrOUEXHs/exec'; /* 앱스 스크립트 웹 앱 주소(…/exec)를 넣으면 제보 칸이 나타남. apps-script/report.gs 참고 */
-const EQUIP=['Mac Pro / Pro Tools','Avid Carbon','Avid Artist Mix','Neve 1073','Avalon 737','Manley TNT','LA-2A','Midas XL48','Focusrite OctoPre','SPL 모니터 컨트롤러','스피커 (Genelec / HS50M)','Livemix AD-24 (컨트롤룸)','Livemix MIX-16 / 개인 믹서 (부스)','헤드폰','부스 벽 패널','부스 스네이크','패치베이 / 케이블','NS-8S 순차전원기','기타'];
+const EQUIP=['Mac Pro / Pro Tools','Avid Carbon','Avid Artist Mix','Neve 1073','Avalon 737','Manley TNT','LA-2A','Midas XL48','Focusrite OctoPre','SPL 모니터 컨트롤러','스피커 (Genelec / HS50M)','Livemix AD-24 (컨트롤룸)','Livemix MIX-16 / 개인 믹서 (부스)','부스 벽 패널','부스 스네이크','컨트롤룸 억스 패널','패치베이 / 패치케이블','NS-8S 순차전원기','기타'];
 const STATUS_FALLBACK=[['Y','사용 불가','Focusrite OctoPre','클럭 문제로 전원을 꺼 두었습니다. 현재 시스템에서 쓸 수 있는 프리는 최대 16개입니다.','다른 프리앰프(Neve 1073 / Avalon 737 / Manley TNT / Carbon / Midas XL48)를 쓰세요.','2026-12-08'],['Y','제한 사용','부스 스네이크','팬텀(+48V)이 필요한 마이크는 쓸 수 없습니다.','콘덴서 마이크는 부스 벽 패널 MIC 1~8에 꽂으세요.','2026-12-08'],['Y','사용 불가','Avid Artist Mix','현재 사용하지 않는 장비입니다. 전원을 켜거나 연결하지 마세요.','믹싱은 Pro Tools 화면과 마우스로 하세요.','2026-12-08']];
 function csv(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
 function scls(s){return /불가|고장/.test(s)?'s-bad':/제한/.test(s)?'s-lim':/점검/.test(s)?'s-chk':/정상/.test(s)?'s-ok':''}
@@ -330,8 +330,13 @@ function renderStatus(rows,live){const list=rows.filter(r=>r[2]&&String(r[0]).tr
  $('#snote').textContent=live?'':'최신 공지를 불러오지 못해 저장된 공지를 보여줍니다. 과사무실 혹은 조교님께 최신 상태를 확인하세요.';
  const bad=list.filter(r=>scls(r[1])!=='s-ok');if(bad.length){$('#ntext').textContent='현재 '+bad.map(r=>r[2]+'('+r[1]+')').join(', ')+' 공지가 있어요.';$('#nbar').hidden=false}else $('#nbar').hidden=true}
 $('#ngo').onclick=()=>{show('status');try{history.replaceState(null,'','#status')}catch(_){}};
+renderStatus(STATUS_FALLBACK,false);$('#snote').textContent='최신 공지를 불러오는 중...';
+let EQUIP_LIVE=null;const equipRows=rows=>rows.slice(1).filter(r=>r[0]&&String(r[0]).trim()&&String(r[1]||'Y').trim().toUpperCase()!=='N').map(r=>String(r[0]).trim());
+const fromSheet=()=>fetch(STATUS_SHEET,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=csv(t.trim());if(!rows.length||!/장비/.test(rows[0].join()))throw 0;return rows});
+const DATA=(REPORT_ENDPOINT?fetch(REPORT_ENDPOINT,{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!Array.isArray(j.status)||!j.status.length)throw 0;if(Array.isArray(j.equip)&&j.equip.length>1)EQUIP_LIVE=equipRows(j.equip);return j.status}):Promise.reject()).catch(fromSheet);
+DATA.then(rows=>renderStatus(rows.slice(1),true)).catch(()=>renderStatus(STATUS_FALLBACK,false));
 if(REPORT_ENDPOINT){const f=$('#rform');const fillEquip=l=>{const cur=f.equip.value;f.equip.innerHTML='<option value="">고르세요</option>'+l.map(x=>`<option>${esc(x)}</option>`).join('');if(l.includes(cur))f.equip.value=cur};fillEquip(EQUIP);f.hidden=false;
- fetch(EQUIP_SHEET,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=csv(t.trim());if(!rows.length||!/장비/.test(rows[0][0]))throw 0;const l=rows.slice(1).filter(r=>r[0]&&r[0].trim()&&String(r[1]||'Y').trim().toUpperCase()!=='N').map(r=>r[0].trim());if(l.length)fillEquip(l)}).catch(()=>{});
+ DATA.catch(()=>{}).then(()=>EQUIP_LIVE||fetch(EQUIP_SHEET,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=csv(t.trim());if(!rows.length||!/장비/.test(rows[0][0]))throw 0;return equipRows(rows)})).then(l=>{if(l&&l.length)fillEquip(l)}).catch(()=>{});
  const majorSync=()=>{const v=f.major.value;$('#otherwrap').hidden=v!=='타전공';f.majorOther.required=v==='타전공';f.sid.required=v!=='기타';$('#sidlabel').textContent=v==='기타'?'학번 (선택)':'학번'};
  f.major.addEventListener('change',majorSync);majorSync();
  f.addEventListener('submit',async e=>{e.preventDefault();const m=$('#rmsg'),b=$('#rsend');
@@ -342,8 +347,6 @@ if(REPORT_ENDPOINT){const f=$('#rform');const fillEquip=l=>{const cur=f.equip.va
   try{const r=await fetch(REPORT_ENDPOINT,{method:'POST',body:fd});const j=await r.json().catch(()=>({ok:r.ok}));
    if(j.ok){m.textContent='접수되었습니다. 고마워요!';f.reset();majorSync()}else m.textContent=j.error==='busy'?'잠시 후 다시 보내 주세요.':'보내지 못했어요. 과사무실 혹은 조교님께 직접 알려 주세요.'}
   catch(_){m.textContent='보내지 못했어요. 과사무실 혹은 조교님께 직접 알려 주세요.'}finally{b.disabled=false}})}
-renderStatus(STATUS_FALLBACK,false);$('#snote').textContent='최신 공지를 불러오는 중...';
-fetch(STATUS_SHEET,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=csv(t.trim());if(!rows.length||!/장비/.test(rows[0].join()))throw 0;renderStatus(rows.slice(1),true)}).catch(()=>renderStatus(STATUS_FALLBACK,false));
 
 /* words + engineer */
 $('#words').innerHTML='<tr><th>용어</th><th>쉬운 설명</th></tr>'+WORDS.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');

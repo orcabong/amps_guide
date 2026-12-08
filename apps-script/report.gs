@@ -1,10 +1,13 @@
 /**
- * AMPS 고장 제보 받기 (Google Apps Script)
+ * AMPS 장비 상태 · 고장 제보 (Google Apps Script)
  * 붙이는 곳: 구글 시트 "AMPS 고장 제보 (비공개)" → 확장 프로그램 → Apps Script
- * 배포: 배포 → 새 배포 → 유형 "웹 앱" → 실행 계정 "나", 액세스 권한 "모든 사용자" → 배포
- * 나온 웹 앱 URL(…/exec)을 가이드 index.html의 REPORT_ENDPOINT에 넣습니다.
+ * 이 시트의 탭: "고장 제보"(비공개, 학생 정보) / "장비 상태"(공지) / "장비 목록"(제보 칸 목록)
+ * 페이지는 이 스크립트를 통해 "장비 상태"와 "장비 목록"만 읽습니다. "고장 제보" 탭은 밖으로 나가지 않습니다.
+ * 배포: 배포 → 배포 관리 → 연필(수정) → 버전 "새 버전" → 배포  (주소는 그대로 유지)
  */
-const SHEET_NAME = '';          // 비워 두면 첫 번째 시트에 기록
+const REPORT_TAB = '고장 제보';
+const STATUS_TAB = '장비 상태';
+const EQUIP_TAB = '장비 목록';
 const MAX_PER_MINUTE = 20;      // 장난 제보 대비: 1분에 받는 최대 건수
 
 function doPost(e) {
@@ -23,16 +26,24 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sh = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : ss.getSheets()[0];
+    const sh = ss.getSheetByName(REPORT_TAB) || ss.getSheets()[0];
     sh.appendRow([new Date(), equip, symptom, clean_(p.when, 40), clean_(p.name, 30),
-                  clean_(p.sid, 20), clean_(p.contact, 60) /* 전공 */, '접수', '']);
+                  clean_(p.sid, 20), clean_(p.contact, 60) /* 학과 */, '접수', '']);
   } finally {
     lock.releaseLock();
   }
   return out_({ ok: true });
 }
 
-function doGet() { return out_({ ok: true, service: 'AMPS 고장 제보' }); }
+/* 페이지가 공지와 장비 목록을 읽어 가는 곳 (고장 제보 탭은 절대 보내지 않음) */
+function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const read = name => {
+    const sh = ss.getSheetByName(name);
+    return sh ? sh.getDataRange().getDisplayValues() : [];
+  };
+  return out_({ ok: true, status: read(STATUS_TAB), equip: read(EQUIP_TAB) });
+}
 
 function clean_(v, max) {
   let s = String(v || '').trim().slice(0, max);
