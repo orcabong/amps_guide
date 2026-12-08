@@ -107,6 +107,10 @@ a.lk{display:inline-block;text-decoration:none;padding:12px 18px;font-size:16px}
 .card h3{margin:8px 0 6px;font-size:18px}
 .card p{margin:0 0 6px;font-size:15px}
 .card .alt{color:var(--mute)}
+.rform label{display:block;margin:0 0 12px;font-weight:600;font-size:15px}
+.rform input,.rform select,.rform textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.rform .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.rform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .card .date{font-size:13px;color:var(--mute);margin:0}
 @media(max-width:900px){.chain{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:720px){.step,.grid2{grid-template-columns:minmax(0,1fr);gap:10px}}
@@ -168,7 +172,15 @@ a.lk{display:inline-block;text-decoration:none;padding:12px 18px;font-size:16px}
   <div class="fix">
     <h3 style="margin:0 0 8px">고장이나 이상을 발견했다면</h3>
     <p style="margin:0 0 10px">고장 난 장비는 억지로 쓰거나 설정을 바꾸지 말고, 과사무실 혹은 조교님께 알려 주세요. 언제, 어떤 장비가, 어떻게 이상했는지 적거나 사진을 찍어 두면 빨리 고칠 수 있습니다.</p>
-    <p id="rwrap" hidden><a class="btn pri lk" id="rlink" target="_blank" rel="noopener">고장 제보하기</a></p>
+    <form id="rform" class="rform" hidden>
+      <label>장비 <select name="equip" required><option value="">고르세요</option></select></label>
+      <label>증상 <textarea name="symptom" rows="4" maxlength="1000" required placeholder="예: Neve 1채널에서 지지직 잡음이 나요. 게인을 올리면 더 커져요."></textarea></label>
+      <label>발견 일시 <input name="when" maxlength="40" placeholder="예: 12/8 오후 3시"></label>
+      <div class="row2"><label>이름 (선택) <input name="name" maxlength="30"></label><label>학번 (선택) <input name="sid" maxlength="20" inputmode="numeric"></label></div>
+      <label class="hp" aria-hidden="true">website <input name="website" tabindex="-1" autocomplete="off"></label>
+      <p><button class="btn pri" id="rsend">제보 보내기</button> <span id="rmsg" class="note" aria-live="polite"></span></p>
+      <p class="note">사진이 있으면 과사무실 혹은 조교님께 따로 보여 주세요. 제보 내용은 과사무실과 조교님만 봅니다.</p>
+    </form>
   </div>
 </div></section>
 
@@ -305,7 +317,8 @@ tshow(0);
 
 /* equipment status: 구글 시트 "AMPS 장비 상태 공지"에서 읽어옴. 시트가 안 열리면 아래 STATUS_FALLBACK을 보여줌 */
 const STATUS_SHEET='https://docs.google.com/spreadsheets/d/1YSW5RSLxgDLgaXvS3iVkmW4l52q6tlYehf4SGSArlgk/gviz/tq?tqx=out:csv';
-const REPORT_URL=''; /* 고장 제보 구글 폼 주소를 넣으면 버튼이 나타남 */
+const REPORT_ENDPOINT=''; /* 앱스 스크립트 웹 앱 주소(…/exec)를 넣으면 제보 칸이 나타남. apps-script/report.gs 참고 */
+const EQUIP=['Mac Pro / Pro Tools','Avid Carbon','Neve 1073','Avalon 737','Manley TNT','LA-2A','Midas XL48','Focusrite OctoPre','SPL 모니터 컨트롤러','스피커 (Genelec / HS50M)','Livemix AD-24 (컨트롤룸)','Livemix MIX-16 / 개인 믹서 (부스)','헤드폰','부스 벽 패널','부스 스네이크','패치베이 / 케이블','NS-8S 순차전원기','기타'];
 const STATUS_FALLBACK=[['Y','사용 불가','Focusrite OctoPre','클럭 문제로 전원을 꺼 두었습니다. 현재 시스템에서 쓸 수 있는 프리는 최대 16개입니다.','다른 프리앰프(Neve 1073 / Avalon 737 / Manley TNT / Carbon / Midas XL48)를 쓰세요.','2026-12-08'],['Y','제한 사용','부스 스네이크','팬텀(+48V)이 필요한 마이크는 쓸 수 없습니다.','콘덴서 마이크는 부스 벽 패널 MIC 1~8에 꽂으세요.','2026-12-08']];
 function csv(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
 function scls(s){return /불가|고장/.test(s)?'s-bad':/제한/.test(s)?'s-lim':/점검/.test(s)?'s-chk':/정상/.test(s)?'s-ok':''}
@@ -314,7 +327,12 @@ function renderStatus(rows,live){const list=rows.filter(r=>r[2]&&String(r[0]).tr
  $('#snote').textContent=live?'':'최신 공지를 불러오지 못해 저장된 공지를 보여줍니다. 과사무실 혹은 조교님께 최신 상태를 확인하세요.';
  const bad=list.filter(r=>scls(r[1])!=='s-ok');if(bad.length){$('#ntext').textContent='현재 '+bad.map(r=>r[2]+'('+r[1]+')').join(', ')+' 공지가 있어요.';$('#nbar').hidden=false}else $('#nbar').hidden=true}
 $('#ngo').onclick=()=>{show('status');try{history.replaceState(null,'','#status')}catch(_){}};
-if(REPORT_URL){$('#rlink').href=REPORT_URL;$('#rwrap').hidden=false}
+if(REPORT_ENDPOINT){const f=$('#rform');f.equip.innerHTML+=EQUIP.map(x=>`<option>${esc(x)}</option>`).join('');f.hidden=false;
+ f.addEventListener('submit',async e=>{e.preventDefault();const m=$('#rmsg'),b=$('#rsend');if(!f.equip.value||!f.symptom.value.trim()){m.textContent='장비와 증상을 적어 주세요.';return}
+  b.disabled=true;m.textContent='보내는 중...';
+  try{const r=await fetch(REPORT_ENDPOINT,{method:'POST',body:new URLSearchParams(new FormData(f))});const j=await r.json().catch(()=>({ok:r.ok}));
+   if(j.ok){m.textContent='접수되었습니다. 고마워요!';f.reset()}else m.textContent=j.error==='busy'?'잠시 후 다시 보내 주세요.':'보내지 못했어요. 과사무실 혹은 조교님께 직접 알려 주세요.'}
+  catch(_){m.textContent='보내지 못했어요. 과사무실 혹은 조교님께 직접 알려 주세요.'}finally{b.disabled=false}})}
 renderStatus(STATUS_FALLBACK,false);$('#snote').textContent='최신 공지를 불러오는 중...';
 fetch(STATUS_SHEET,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=csv(t.trim());if(!rows.length||!/장비/.test(rows[0].join()))throw 0;renderStatus(rows.slice(1),true)}).catch(()=>renderStatus(STATUS_FALLBACK,false));
 
