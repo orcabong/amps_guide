@@ -325,7 +325,7 @@ chain.addEventListener('click',e=>{const b=e.target.closest('.unit');if(!b)retur
 
 /* tabs */
 /* 탭 숨기기: 숨길 탭 이름을 HIDE에 넣고, 다시 보이게 하려면 빼면 됩니다. (setup, trouble, ask, words, license, eng) */
-const HIDE=['ask'];
+const HIDE=['license','ask'];
 document.querySelectorAll('#tabs button').forEach(b=>{if(HIDE.includes(b.dataset.v))b.remove()});
 const views=['setup','trouble','ask','words','license','eng','status']; /* 숨긴 탭도 주소 끝에 #license 처럼 붙이면 미리 볼 수 있음 */
 function show(v){if(!views.includes(v))v='setup';views.forEach(x=>{$('#v-'+x).hidden=x!==v});document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v?'true':'false'))}
