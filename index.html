@@ -89,6 +89,25 @@ th{font-weight:600;color:var(--mute);font-size:13px}
 .note{color:var(--mute);font-size:14px;margin-top:10px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.quiz{margin-top:28px;border-top:1px solid var(--line);padding-top:20px}
+.qitem{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.qitem h4{margin:0 0 10px;font-size:16px}
+.qitem label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:400}
+.qitem label:hover{background:var(--panel)}
+.qitem input{margin-top:5px;width:18px;height:18px;flex:none}
+.qitem.miss{border-color:var(--red)}
+.cert{border:3px solid var(--ok);border-radius:16px;padding:24px 20px;text-align:center;max-width:520px;margin:0 auto 16px;background:var(--bg)}
+.cert .seal{display:inline-block;background:var(--ok);color:#fff;font-weight:700;border-radius:999px;padding:4px 14px;font-size:14px}
+.cert h3{font-size:26px;margin:12px 0 4px}
+.cert .who{font-size:22px;font-weight:700;margin:14px 0 2px}
+.cert dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;text-align:left;max-width:320px;margin:14px auto}
+.cert dt{color:var(--mute)}.cert dd{margin:0;font-weight:600}
+.cert .code{font:700 20px/1.3 ui-monospace,monospace;letter-spacing:.05em}
+.cert .live{color:var(--mute);font-size:14px}
+.cert .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;animation:pl 1.2s infinite}
+@keyframes pl{50%{opacity:.2}}
+.fail{border:2px solid var(--red);border-radius:12px;padding:18px;margin-bottom:12px}
+.verify{margin-top:24px;color:var(--mute)}.verify summary{cursor:pointer}
 .lic{margin:0 0 20px;padding-left:22px}
 .lic li{margin-bottom:12px}
 .lic b{display:block}
@@ -200,12 +219,10 @@ a.lk{display:inline-block;text-decoration:none;padding:12px 18px;font-size:16px}
       <h3>받는 방법</h3>
       <ol class="lic">
         <li><b>가이드 공부하기</b><span>녹음 셋팅 탭, 특히 "녹음이 끝난 뒤" 원상복구 순서를 익힙니다.</span></li>
-        <li><b>이론 시험 보기</b><span>구글 폼으로 10문항. 8문항 이상, 필수 3문항은 모두 맞혀야 합니다.</span></li>
-        <li><b>실기</b><span>과사무실에서 콘덴서 마이크를 빌려 본인 이름과 학번을 녹음하고, 끝난 뒤 원상복구한 모습을 확인받습니다.</span></li>
-        <li><b>발급</b><span>통과하면 라이선스 번호가 발급됩니다.</span></li>
+        <li><b>필기시험</b><span>이 페이지에서 4지선다 10문제를 풉니다. 10문제를 모두 맞히면 합격이고, 틀려도 바로 다시 볼 수 있습니다.</span></li>
+        <li><b>실기시험</b><span>필기에 합격하면 실기시험을 볼 자격이 생깁니다. 실기는 영상을 찍어 제출하며, 방법은 따로 안내합니다.</span></li>
+        <li><b>발급</b><span>실기까지 통과하면 라이선스가 발급됩니다.</span></li>
       </ol>
-      <p><a class="btn pri lk" href="https://docs.google.com/forms/d/e/1FAIpQLSderVzg82RdUq7_F2b1VbFwu0eKDbwF2bOn4d5rTUk22BBKdg/viewform" target="_blank" rel="noopener">라이선스 이론 시험 보기</a></p>
-      <p class="note">시험 링크: docs.google.com/forms/d/e/1FAIpQLSderVzg82RdUq7_F2b1VbFwu0eKDbwF2bOn4d5rTUk22BBKdg</p>
     </div>
     <div>
       <h3>원상복구 확인 목록</h3>
@@ -221,6 +238,21 @@ a.lk{display:inline-block;text-decoration:none;padding:12px 18px;font-size:16px}
       </ul>
     </div>
   </div>
+  <div id="quiz" class="quiz">
+    <h3 id="qtitle">필기시험 보기</h3>
+    <form id="qstart" class="rform">
+      <label>학과<select name="major" required><option value="">고르세요</option><option>작곡과</option><option>성악과</option><option>기악과</option><option>타전공</option><option value="기타">기타 (교수님, 직원)</option></select></label>
+      <div class="row2"><label>이름<input name="name" required maxlength="30" autocomplete="name"></label><label><span id="qsidlabel">학번</span><input name="sid" maxlength="20" inputmode="numeric"></label></div>
+      <p><button class="btn pri" id="qgo">시험 시작 (10문제)</button> <span id="qmsg" class="note" role="status"></span></p>
+      <p class="note">10문제를 모두 맞혀야 합격입니다. 문제와 보기 순서는 매번 바뀌고, 틀리면 바로 다시 볼 수 있어요.</p>
+    </form>
+    <form id="qpaper" hidden></form>
+    <div id="qresult" hidden></div>
+    <p class="note" id="qmine" hidden><button class="btn" id="qshow" type="button">내 합격 인증 다시 보기</button></p>
+  </div>
+  <details class="verify"><summary>인증 번호 확인 (조교·교수님용)</summary>
+    <form id="vform" class="rform"><div class="row2"><label>인증 번호<input name="code" placeholder="AMPS-261217-AB12" maxlength="30" autocapitalize="characters"></label><label>&nbsp;<button class="btn">확인</button></label></div><p id="vmsg" role="status"></p></form>
+  </details>
 </div></section>
 
 <section class="band" id="v-eng" hidden><div class="wrap">
@@ -295,7 +327,7 @@ chain.addEventListener('click',e=>{const b=e.target.closest('.unit');if(!b)retur
 /* 탭 숨기기: 숨길 탭 이름을 HIDE에 넣고, 다시 보이게 하려면 빼면 됩니다. (setup, trouble, ask, words, license, eng) */
 const HIDE=['license','ask'];
 document.querySelectorAll('#tabs button').forEach(b=>{if(HIDE.includes(b.dataset.v))b.remove()});
-const views=['setup','trouble','ask','words','license','eng','status'].filter(x=>!HIDE.includes(x));
+const views=['setup','trouble','ask','words','license','eng','status']; /* 숨긴 탭도 주소 끝에 #license 처럼 붙이면 미리 볼 수 있음 */
 function show(v){if(!views.includes(v))v='setup';views.forEach(x=>{$('#v-'+x).hidden=x!==v});document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v?'true':'false'))}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){}});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
@@ -344,6 +376,47 @@ if(REPORT_ENDPOINT){const f=$('#rform');const fillEquip=l=>{const cur=f.equip.va
   try{const r=await fetch(REPORT_ENDPOINT,{method:'POST',body:fd});const j=await r.json().catch(()=>({ok:r.ok}));
    if(j.ok){m.textContent='접수되었습니다. 고마워요!';f.reset();majorSync()}else m.textContent=j.error==='busy'?'잠시 후 다시 보내 주세요.':'보내지 못했어요. 과사무실 혹은 조교님께 직접 알려 주세요.'}
   catch(_){m.textContent='보내지 못했어요. 과사무실 혹은 조교님께 직접 알려 주세요.'}finally{b.disabled=false}})}
+
+/* 필기시험: 문제은행(비공개 시트)에서 앱스 스크립트가 10문제를 정답 없이 보내 주고, 채점도 스크립트가 함 */
+{const st=$('#qstart'),pa=$('#qpaper'),rs=$('#qresult'),qm=$('#qmsg');let paper=null,who=null;
+ const KEY='amps-cert';
+ const qsync=()=>{const o=st.major.value==='기타';$('#qsidlabel').textContent=o?'학번 (선택)':'학번'};
+ st.major.addEventListener('change',qsync);qsync();
+ const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const big=x=>{$('#qtitle').scrollIntoView({behavior:'smooth',block:'start'})};
+ let clock=null;
+ function cert(c){clearInterval(clock);rs.innerHTML=`<div class="cert" id="certbox"><span class="seal">AMPS 스튜디오 라이선스</span><h3>필기시험 합격</h3><p>실기시험 응시 자격이 있습니다.</p><p class="who">${esc(c.name)}</p><dl><dt>학과</dt><dd>${esc(c.major)}</dd>${c.sid?`<dt>학번</dt><dd>${esc(c.sid)}</dd>`:''}<dt>합격 일시</dt><dd>${esc(c.date)}</dd><dt>인증 번호</dt><dd class="code">${esc(c.code)}</dd></dl><p class="live"><span class="pulse"></span>지금 <b id="certnow"></b></p><p class="note">이 화면을 조교님께 보여 주세요. 인증 번호는 시트에 기록되어 있어 확인할 수 있습니다. 실기(영상 제출) 방법은 따로 안내합니다.</p></div><p style="text-align:center"><button class="btn" type="button" id="qagain">처음 화면으로</button></p>`;
+  const tick=()=>{const n=$('#certnow');if(n)n.textContent=new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false})};tick();clock=setInterval(tick,1000);
+  rs.hidden=false;st.hidden=true;pa.hidden=true;$('#qmine').hidden=true;$('#qagain').onclick=reset;big()}
+ function reset(){clearInterval(clock);rs.hidden=true;pa.hidden=true;st.hidden=false;qm.textContent='';mine()}
+ function mine(){let c=null;try{c=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}$('#qmine').hidden=!c;return c}
+ $('#qshow').onclick=()=>{const c=mine();if(c)cert(c)};mine();
+ st.addEventListener('submit',async e=>{e.preventDefault();const v=st.major.value;let miss=[];if(!v)miss.push('학과');if(!st.name.value.trim())miss.push('이름');if(v!=='기타'&&!st.sid.value.trim())miss.push('학번');
+  if(miss.length){qm.textContent=miss.join(', ')+'을(를) 적어 주세요.';return}
+  who={major:v==='기타'?'기타 (교수님, 직원)':v,name:st.name.value.trim(),sid:st.sid.value.trim()};
+  $('#qgo').disabled=true;qm.textContent='문제를 불러오는 중...';
+  try{const j=await (await fetch(REPORT_ENDPOINT+'?action=quiz',{cache:'no-store'})).json();
+   if(!j.ok||!j.questions||!j.questions.length)throw j.error||'x';paper=j;
+   pa.innerHTML=`<p class="note">${esc(who.name)}님, 아래 ${j.questions.length}문제를 모두 풀고 제출하세요. ${j.pass}문제를 맞히면 합격입니다.</p>`+j.questions.map((q,i)=>`<fieldset class="qitem" data-id="${esc(q.id)}"><h4>${i+1}. ${esc(q.q)}</h4>${mix(q.c.map((t,k)=>[t,k]).filter(x=>x[0])).map(([t,k])=>`<label><input type="radio" name="${esc(q.id)}" value="${k}"><span>${esc(t)}</span></label>`).join('')}</fieldset>`).join('')+`<p><button class="btn pri" id="qsend">제출하기</button> <span id="qpm" class="note" role="status"></span></p>`;
+   st.hidden=true;pa.hidden=false;rs.hidden=true;qm.textContent='';big()}
+  catch(err){qm.textContent=err==='empty'?'아직 시험 문제가 준비되지 않았어요.':err==='busy'?'잠시 후 다시 시도해 주세요.':'문제를 불러오지 못했어요. 잠시 후 다시 시도하거나 조교님께 알려 주세요.'}
+  finally{$('#qgo').disabled=false}});
+ pa.addEventListener('submit',async e=>{e.preventDefault();const pm=$('#qpm');const ans={};let left=0;
+  pa.querySelectorAll('.qitem').forEach(f=>{const c=f.querySelector('input:checked');f.classList.toggle('miss',!c);if(c)ans[f.dataset.id]=+c.value;else left++});
+  if(left){pm.textContent='아직 안 푼 문제가 '+left+'개 있어요.';pa.querySelector('.miss').scrollIntoView({behavior:'smooth',block:'center'});return}
+  const fd=new URLSearchParams({action:'grade',token:paper.token,answers:JSON.stringify(ans),major:who.major,name:who.name,sid:who.sid});
+  $('#qsend').disabled=true;pm.textContent='채점하는 중...';
+  try{const j=await (await fetch(REPORT_ENDPOINT,{method:'POST',body:fd})).json();
+   if(!j.ok)throw j.error||'x';
+   if(j.pass){const c={...who,date:j.date,code:j.code};try{localStorage.setItem(KEY,JSON.stringify(c))}catch(_){}cert(c)}
+   else{rs.innerHTML=`<div class="fail"><h3 style="margin:0 0 6px">아쉽게도 불합격이에요 (${j.correct} / ${j.total})</h3><p>틀린 문제: ${j.wrong.map(n=>n+'번').join(', ')}</p><p class="note">가이드를 다시 확인하고 바로 다시 볼 수 있어요. 다음 시험은 다른 문제가 나옵니다.</p><p><button class="btn pri" type="button" id="qre">다시 보기</button></p></div>`;
+    rs.hidden=false;pa.hidden=true;$('#qre').onclick=()=>{rs.hidden=true;st.hidden=false;st.requestSubmit()};big()}}
+  catch(err){pm.textContent=err==='expired'?'시험 시간이 지났어요. 처음부터 다시 시작해 주세요.':'제출하지 못했어요. 잠시 후 다시 눌러 주세요.';$('#qsend').disabled=false}});
+ $('#vform').addEventListener('submit',async e=>{e.preventDefault();const vm=$('#vmsg'),code=e.target.code.value.trim().toUpperCase();if(!code)return;vm.textContent='확인하는 중...';
+  try{const j=await (await fetch(REPORT_ENDPOINT+'?action=verify&code='+encodeURIComponent(code),{cache:'no-store'})).json();
+   vm.textContent=j.found?`확인됨: ${j.name} (${j.major}), 필기 합격 ${j.date}${j.practical?' / 실기: '+j.practical:''}`:'이 번호의 합격 기록이 없습니다.'}
+  catch(_){vm.textContent='확인하지 못했어요. 시트의 "필기 결과" 탭에서 직접 확인해 주세요.'}});
+}
 
 /* words + engineer */
 $('#words').innerHTML='<tr><th>용어</th><th>쉬운 설명</th></tr>'+WORDS.map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
